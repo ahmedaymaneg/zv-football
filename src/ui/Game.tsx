@@ -1,7 +1,6 @@
 // @ts-nocheck
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { GL } from '../game/core';
-import { buildStadium, buildParts } from '../game/world';
+import { buildScene } from '../game/t3';
 import { Match } from '../game/match';
 import { Sound } from '../game/audio';
 import { PLAYERS, PACKS, FORMATIONS, byId, chemOf, defaultSquad, drawPack, OPPONENTS, randomSquad, STARTER_IDS, posFit } from '../game/data';
@@ -81,9 +80,7 @@ export default function Game() {
   const [hint, setHint] = useState('');
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const glRef = useRef<any>(null);
-  const partsRef = useRef<any>(null);
-  const stadiumRef = useRef<any>(null);
+  const s3Ref = useRef<any>(null);
   const soundRef = useRef<any>(null);
   const matchRef = useRef<any>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -98,19 +95,15 @@ export default function Game() {
 
   useEffect(() => {
     if (!canvasRef.current) return;
-    let step = 'gl';
+    let step = 'scene';
     try {
-      const gl = new GL(canvasRef.current);
-      glRef.current = gl;
-      step = 'stadium';
-      stadiumRef.current = buildStadium(gl);
-      step = 'parts';
-      partsRef.current = buildParts(gl);
+      const s3 = buildScene(canvasRef.current);
+      s3Ref.current = s3;
       step = 'sound';
       const snd = new Sound();
       soundRef.current = snd;
       step = 'match';
-      const m = new Match(gl, canvasRef.current, partsRef.current, stadiumRef.current, snd,
+      const m = new Match(s3, canvasRef.current, snd,
         { name: 'ZV FC', kits: { shirt: [0.85, 0.13, 0.16], shorts: [0.95, 0.95, 0.97], sock: [0.85, 0.13, 0.16], number: [1, 1, 1] }, players: randomSquad(84, 90, 7) },
         { name: 'الخصم', kits: { shirt: [0.12, 0.3, 0.75], shorts: [0.1, 0.12, 0.25], sock: [0.12, 0.3, 0.75], number: [1, 1, 1] }, players: randomSquad(84, 90, 7) });
       m.idle = true;
@@ -169,8 +162,8 @@ export default function Game() {
   }, [finishMatch]);
 
   const startMatch = () => {
-    const gl = glRef.current;
-    if (!gl) return;
+    const s3 = s3Ref.current;
+    if (!s3) return;
     soundRef.current?.init();
     soundRef.current?.resume();
     const opp = OPPONENTS[(Math.random() * OPPONENTS.length) | 0];
@@ -191,7 +184,7 @@ export default function Game() {
     const home = { name: 'ZV FC', kits: { shirt: [0.82, 0.11, 0.15], shorts: [0.96, 0.96, 0.98], sock: [0.82, 0.11, 0.15], number: [1, 1, 1] }, players: line };
     const away = { name: opp.name, kits: { shirt: hexToRgb(opp.shirt), shorts: hexToRgb(opp.shorts), sock: hexToRgb(opp.sock), number: [1, 1, 1] }, players: awayPlayers };
     try { matchRef.current?.stop(); } catch (e) {}
-    const m = new Match(gl, canvasRef.current!, partsRef.current, stadiumRef.current, soundRef.current, home, away);
+    const m = new Match(s3, canvasRef.current!, soundRef.current, home, away);
     m.onHud = onHud;
     m.idle = false;
     matchRef.current = m;

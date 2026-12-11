@@ -1,5 +1,7 @@
 // @ts-nocheck
-import { GL, m4new, m4persp, m4lookAt, m4mul, m4id, col, clamp, lerp, damp, TAU, angDiff, Col, Batch } from './core';
+import { clamp, lerp, damp, TAU, angDiff, col } from './core';
+import { buildScene, makePlayer, Scene3D } from './t3';
+import * as THREE from 'three';
 import { buildStadium, buildParts, drawPlayer, drawShadow, restPose, PITCH_X, PITCH_Z, GOAL_HALF, GOAL_H, Kits } from './world';
 import { Sound } from './audio';
 
@@ -18,11 +20,10 @@ const FOG = [0.055, 0.075, 0.13];
 const FALLBACK = { id: 'x', name: 'لاعب', pos: 'CM', rating: 80, pace: 80, shot: 80, pass: 80, drib: 80, def: 80, phys: 80, nation: 'مصر', num: 8, skin: '#e3b389', hair: '#171008' };
 
 export class Match {
-  gl: GL;
+  s3: Scene3D;
   canvas: HTMLCanvasElement;
-  parts: any;
-  stadium: any;
   sound: Sound;
+  ballMesh: any;
   home: TeamInfo;
   away: TeamInfo;
   ents: Ent[] = [];
@@ -50,18 +51,15 @@ export class Match {
   batch: any;
   texBatch: any;
   shadowBatch: any;
-  scale = 1;
-  lastRender = 0;
-  frames = 0;
-  accDt = 0;
+  lastW = 0;
+  lastH = 0;
 
-  constructor(gl: GL, canvas: HTMLCanvasElement, parts: any, stadium: any, sound: Sound, home: TeamInfo, away: TeamInfo) {
-    this.gl = gl; this.canvas = canvas; this.parts = parts; this.stadium = stadium;
+  constructor(s3: Scene3D, canvas: HTMLCanvasElement, sound: Sound, home: TeamInfo, away: TeamInfo) {
+    this.s3 = s3; this.canvas = canvas;
     this.sound = sound; this.home = home; this.away = away;
-    m4id(this.idm);
-    this.batch = new Batch(gl.gl, 60000);
-    this.texBatch = new Batch(gl.gl, 12000);
-    this.shadowBatch = new Batch(gl.gl, 6000);
+    this.ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), new THREE.MeshStandardMaterial({ color: '#f7f9ff', roughness: 0.45 }));
+    this.ballMesh.castShadow = true;
+    s3.scene.add(this.ballMesh);
     this.buildEnts();
     this.resetKickoff(0);
   }
@@ -79,7 +77,10 @@ export class Match {
       const sgn = team === 0 ? 1 : -1;
       bases.forEach((b, i) => {
         const p = (info.players && (info.players[i] || info.players[info.players.length - 1])) || FALLBACK;
+        const obj = makePlayer(info.kits, (p && p.num) || i + 1, (p && p.skin) || '#e3b389', (p && p.hair) || '#171008', this.s3.digitTex);
+        this.s3.scene.add(obj.group);
         this.ents.push({
+          obj,
           team, role: b.role, p,
           x: b.x * sgn, z: b.z * sgn, vx: 0, vz: 0, yaw: team === 0 ? Math.PI / 2 : -Math.PI / 2,
           bx: b.x * sgn, bz: b.z * sgn,
@@ -550,20 +551,13 @@ export class Match {
   }
 
   render() {
-    const gl = this.gl;
-    const now = performance.now();
-    if (this.lastRender) {
-      const d = now - this.lastRender;
-      this.frames++;
-      this.accDt += d;
-      if (this.frames >= 40) {
-        const avg = this.accDt / this.frames;
-        if (avg > 27 && this.scale > 0.62) this.scale = Math.max(0.6, this.scale - 0.12);
-        else if (avg < 17 && this.scale < 1) this.scale = Math.min(1, this.scale + 0.06);
-        this.frames = 0; this.accDt = 0;
-      }
+    const s3 = this.s3;
+    const c = this.canvas;
+    const w = c.clientWidth || 640, h = c.clientHeight || 360;
+    if (w !== this.lastW || h !== this.lastH) {
+      s3.resize(w, h);
+      this.lastW = w; this.lastH = h;
     }
-    this.lastRender = now;
     if (this.idle) {
       const t = performance.now() / 1000;
       const d = Math.sin(t * 0.12) * 4;
@@ -572,40 +566,32 @@ export class Match {
       this.cam.z = 24 - d * 0.5;
       this.cam.tx = 2; this.cam.ty = 0.8; this.cam.tz = -2;
     }
-    const c = this.canvas;
-    const w = c.clientWidth || 640, h = c.clientHeight || 360;
-    const dpr = Math.min(2, (window as any).devicePixelRatio || 1) * this.scale;
-    gl.resize(w, h, dpr);
+    const cam = s3.camera;
+    cam.position.set(this.cam.x, this.cam.y, this.cam.z);
+    cam.lookAt(this.cam.tx, this.cam.ty, this.cam.tz);
     const aspect = w / h;
-    const hfov = (72 * Math.PI) / 180;
-    const vfov = 2 * Math.atan(Math.tan(hfov / 2) / Math.max(0.6, aspect));
-    const proj = m4new(), view = m4new(), vp = m4new();
-    m4persp(proj, vfov, aspect, 0.4, 400);
-    m4lookAt(view, this.cam.x, this.cam.y, this.cam.z, this.cam.tx, this.cam.ty, this.cam.tz);
-    m4mul(vp, proj, view);
-    gl.begin(vp, [this.cam.x, this.cam.y, this.cam.z], FOG, [70, 240]);
-    gl.draw(this.stadium.sky, this.idm, {});
-    gl.draw(this.stadium.world, this.idm, {});
-    this.shadowBatch.reset();
-    this.ents.forEach((e) => drawShadow(this.shadowBatch, this.parts, e.x, e.z, 0.72));
-    drawShadow(this.shadowBatch, this.parts, this.ball.x, this.ball.z, 0.2);
-    gl.setBlend(true);
-    this.shadowBatch.flush(gl, { alpha: 0.34 });
-    gl.setBlend(false);
-    this.batch.reset();
-    this.texBatch.reset();
+    cam.fov = aspect > 2.3 ? 30 : aspect > 1.7 ? 34 : aspect > 1.15 ? 42 : 52;
+    cam.updateProjectionMatrix();
     this.ents.forEach((e, i) => {
-      const kits = e.team === 0 ? this.home.kits : this.away.kits;
-      const pp = e.p || FALLBACK;
-      drawPlayer(this.batch, this.texBatch, this.parts, { x: e.x, y: 0, z: e.z, yaw: e.yaw, num: pp.num, hair: col(pp.hair) }, e.pose, col(pp.skin), kits, i === this.controlled);
+      const o = e.obj;
+      if (!o) return;
+      o.group.position.set(e.x, 0, e.z);
+      o.group.rotation.set(e.pose.pitch, e.yaw, e.pose.roll);
+      o.pelvis.position.y = 0.92 + e.pose.y;
+      o.pelvis.rotation.x = e.pose.pelvis;
+      o.head.rotation.x = e.pose.head;
+      for (let k = 0; k < 2; k++) {
+        const sgn = k === 0 ? 1 : -1;
+        o.arms[k].rotation.set(e.pose.arm[k], 0, sgn * e.pose.armRoll[k]);
+        o.fores[k].rotation.x = e.pose.elbow[k];
+        o.thighs[k].rotation.set(e.pose.thigh[k], 0, sgn * e.pose.thighRoll[k]);
+        o.shins[k].rotation.x = e.pose.knee[k];
+        o.feet[k].rotation.x = e.pose.foot[k];
+      }
+      o.marker.visible = i === this.controlled && !this.idle;
     });
-    const bm = m4new();
-    const bs = 0.115;
-    m4id(bm);
-    bm[0] = bs; bm[5] = bs; bm[10] = bs;
-    bm[12] = this.ball.x; bm[13] = this.ball.y; bm[14] = this.ball.z;
-    this.batch.push(this.parts.ball.raw, this.parts.ball.count, bm, col('#f7f8fb'));
-    this.batch.flush(gl, { emis: 0.04 });
-    this.texBatch.flush(gl, { tex: true });
+    this.ballMesh.position.set(this.ball.x, this.ball.y, this.ball.z);
+    this.ballMesh.rotation.x = this.ball.rot;
+    s3.render();
   }
 }
