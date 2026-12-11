@@ -170,6 +170,10 @@ body { -webkit-tap-highlight-color: transparent; }
   padding: 2px 6px; border-radius: 4px; color: #fff; }
 .zv-card-name { font-size: 15px; font-weight: 900; color: #fff; position: relative; z-index: 1; line-height: 1.1; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
 .zv-card-nation { font-size: 9px; color: rgba(255,255,255,.82); position: relative; z-index: 1; }
+.zv-card-club { display: flex; align-items: center; gap: 5px; position: relative; z-index: 1; }
+.zv-card-club img { width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.zv-card-club span { font-size: 9px; color: rgba(255,255,255,.82); }
+.zv-owner img { width: 14px; height: 14px; }
 .zv-card-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; position: relative; z-index: 1; margin-top: 4px; }
 .zv-stat { background: rgba(0,0,0,.3); border-radius: 4px; padding: 2px 4px; display: flex; justify-content: space-between; align-items: baseline; }
 .zv-stat span { font-size: 7px; color: rgba(255,255,255,.75); }

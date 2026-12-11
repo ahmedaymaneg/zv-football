@@ -1,6 +1,7 @@
 // three.js scene: stadium, players, lights, shadows for ZV Football.
 import * as THREE from 'three';
 import { PITCH_X, PITCH_Z, GOAL_HALF, GOAL_H, Kits } from './world';
+import { Club, CLUBS, ZV_CLUB, drawCrest } from './clubs';
 
 export const PITCH_L = PITCH_X * 2, PITCH_W = PITCH_Z * 2;
 
@@ -292,6 +293,59 @@ export function buildScene(canvas: HTMLCanvasElement): Scene3D {
 }
 
 // ---------- players ----------
+function shirtCanvas(club: Club, num: number, side: 'front' | 'back'): THREE.CanvasTexture {
+  const W = 256, H = 256;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d')!;
+  g.fillStyle = club.c1; g.fillRect(0, 0, W, H);
+  if (club.pattern === 'stripes') {
+    g.fillStyle = club.c2;
+    for (let i = 0; i < 7; i += 2) g.fillRect((i * W) / 7, 0, W / 7, H);
+  } else if (club.pattern === 'hoops') {
+    g.fillStyle = club.c2;
+    for (let i = 0; i < 7; i += 2) g.fillRect(0, (i * H) / 7, W, H / 7);
+  } else if (club.pattern === 'sash') {
+    g.save(); g.translate(W / 2, H / 2); g.rotate(-0.7); g.fillStyle = club.c2; g.fillRect(-W, -H * 0.11, W * 2, H * 0.22); g.restore();
+  } else if (club.pattern === 'halves') {
+    g.fillStyle = club.c2; g.fillRect(W / 2, 0, W / 2, H);
+  }
+  // shading at the sides so the flat box reads as fabric
+  const grad = g.createLinearGradient(0, 0, W, 0);
+  grad.addColorStop(0, 'rgba(0,0,0,.35)'); grad.addColorStop(0.18, 'rgba(0,0,0,0)');
+  grad.addColorStop(0.82, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,.35)');
+  g.fillStyle = grad; g.fillRect(0, 0, W, H);
+  // collar
+  g.fillStyle = club.c3;
+  g.beginPath(); g.ellipse(W / 2, 8, W * 0.16, H * 0.06, 0, 0, Math.PI * 2); g.fill();
+  if (side === 'front') {
+    drawCrest(g, club, W * 0.26, H * 0.28, W * 0.3);
+    // sponsor mark
+    g.fillStyle = 'rgba(255,255,255,.92)';
+    g.font = `bold ${W * 0.13}px system-ui, sans-serif`;
+    g.textAlign = 'center';
+    g.fillText('ZV', W / 2, H * 0.52);
+    g.font = `bold ${W * 0.05}px system-ui, sans-serif`;
+    g.fillText('FOOTBALL', W / 2, H * 0.6);
+  } else {
+    g.fillStyle = club.c3;
+    g.font = `bold ${H * 0.42}px system-ui, sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(num), W / 2, H * 0.45);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+export function makeShirtMats(club: Club, num: number): THREE.Material[] {
+  const base = new THREE.MeshStandardMaterial({ color: club.c1, roughness: 0.78 });
+  const front = new THREE.MeshStandardMaterial({ map: shirtCanvas(club, num, 'front'), roughness: 0.78 });
+  const back = new THREE.MeshStandardMaterial({ map: shirtCanvas(club, num, 'back'), roughness: 0.78 });
+  // BoxGeometry material order: +x, -x, +y, -y, +z, -z
+  return [base, base, base, base, front, back];
+}
+
 export type Player3D = {
   group: THREE.Group;
   pelvis: THREE.Object3D;
@@ -314,11 +368,13 @@ const G = {
   plane: new THREE.PlaneGeometry(1, 1),
 };
 
-export function makePlayer(kits: Kits, num: number, skin: string, hair: string, digitTex: THREE.Texture): Player3D {
-  const shirt = new THREE.MeshStandardMaterial({ color: new THREE.Color(kits.shirt[0], kits.shirt[1], kits.shirt[2]), roughness: 0.75 });
-  const shirt2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(kits.shirt[0] * 0.8, kits.shirt[1] * 0.8, kits.shirt[2] * 0.8), roughness: 0.8 });
-  const shorts = new THREE.MeshStandardMaterial({ color: new THREE.Color(kits.shorts[0], kits.shorts[1], kits.shorts[2]), roughness: 0.8 });
-  const sock = new THREE.MeshStandardMaterial({ color: new THREE.Color(kits.sock[0], kits.sock[1], kits.sock[2]), roughness: 0.8 });
+export function makePlayer(clubId: string, num: number, skin: string, hair: string, digitTex: THREE.Texture): Player3D {
+  const club = CLUBS[clubId] || ZV_CLUB;
+  const shirtMats = makeShirtMats(club, num);
+  const shirt = shirtMats[4];
+  const shirt2 = new THREE.MeshStandardMaterial({ color: club.c1, roughness: 0.8 });
+  const shorts = new THREE.MeshStandardMaterial({ color: new THREE.Color(club.c2), roughness: 0.8 });
+  const sock = new THREE.MeshStandardMaterial({ color: new THREE.Color(club.c1), roughness: 0.8 });
   const skinMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(skin), roughness: 0.65 });
   const hairMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(hair), roughness: 0.9 });
   const bootMat = new THREE.MeshStandardMaterial({ color: '#101010', roughness: 0.5, metalness: 0.2 });
@@ -343,7 +399,11 @@ export function makePlayer(kits: Kits, num: number, skin: string, hair: string, 
   const torso = new THREE.Object3D();
   torso.position.y = 0.0;
   pelvis.add(torso);
-  mk(G.box, shirt, torso, 0.42, 0.55, 0.25, 0, 0.28, 0);
+  const torsoMesh = new THREE.Mesh(G.box, shirtMats);
+  torsoMesh.scale.set(0.42, 0.55, 0.25);
+  torsoMesh.position.set(0, 0.28, 0);
+  torsoMesh.castShadow = true;
+  torso.add(torsoMesh);
   // chest shading panel + shoulders
   mk(G.box, shirt2, torso, 0.44, 0.1, 0.26, 0, 0.52, 0);
   // collar

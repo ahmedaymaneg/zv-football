@@ -14,7 +14,7 @@ type Ent = {
   isGK: boolean;
 };
 
-export type TeamInfo = { name: string; kits: Kits; players: any[] };
+export type TeamInfo = { name: string; kits: Kits; players: any[]; kitId?: string };
 
 const FOG = [0.055, 0.075, 0.13];
 const FALLBACK = { id: 'x', name: 'لاعب', pos: 'CM', rating: 80, pace: 80, shot: 80, pass: 80, drib: 80, def: 80, phys: 80, nation: 'مصر', num: 8, skin: '#e3b389', hair: '#171008' };
@@ -77,7 +77,7 @@ export class Match {
       const sgn = team === 0 ? 1 : -1;
       bases.forEach((b, i) => {
         const p = (info.players && (info.players[i] || info.players[info.players.length - 1])) || FALLBACK;
-        const obj = makePlayer(info.kits, (p && p.num) || i + 1, (p && p.skin) || '#e3b389', (p && p.hair) || '#171008', this.s3.digitTex);
+        const obj = makePlayer(info.kitId || (team === 0 ? 'zv' : 'city'), (p && p.num) || i + 1, (p && p.skin) || '#e3b389', (p && p.hair) || '#171008', this.s3.digitTex);
         this.s3.scene.add(obj.group);
         this.ents.push({
           obj,

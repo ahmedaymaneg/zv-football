@@ -4,6 +4,7 @@ import { buildScene } from '../game/t3';
 import { Match } from '../game/match';
 import { Sound } from '../game/audio';
 import { PLAYERS, PACKS, FORMATIONS, byId, chemOf, defaultSquad, drawPack, OPPONENTS, randomSquad, STARTER_IDS, posFit } from '../game/data';
+import { crestUrl, CLUBS } from '../game/clubs';
 
 type Save = {
   v: number; coins: number; owned: string[]; squad: (string | null)[];
@@ -31,7 +32,7 @@ function PlayerCard({ id, big }: { id: string; big?: boolean }) {
         <div className="zv-card-pos">{p.pos}</div>
       </div>
       <div className="zv-card-name">{p.name}</div>
-      <div className="zv-card-nation">{p.nation}</div>
+      <div className="zv-card-club"><img src={crestUrl(p.club)} alt="" /><span>{p.nation}</span></div>
       {big && (
         <div className="zv-card-stats">
           {[['سرعة', p.pace], ['تسديد', p.shot], ['تمرير', p.pass], ['مهارة', p.drib], ['دفاع', p.def], ['قوة', p.phys]].map(([k, v]: any) => (
@@ -182,7 +183,7 @@ export default function Game() {
     const avg = Math.round(pool.reduce((a, p) => a + p.rating, 0) / Math.max(1, pool.length));
     const awayPlayers = randomSquad(avg - 5, avg + 5, 7);
     const home = { name: 'ZV FC', kits: { shirt: [0.82, 0.11, 0.15], shorts: [0.96, 0.96, 0.98], sock: [0.82, 0.11, 0.15], number: [1, 1, 1] }, players: line };
-    const away = { name: opp.name, kits: { shirt: hexToRgb(opp.shirt), shorts: hexToRgb(opp.shorts), sock: hexToRgb(opp.sock), number: [1, 1, 1] }, players: awayPlayers };
+    const away = { name: opp.name, kitId: opp.kitId, kits: { shirt: hexToRgb(opp.shirt), shorts: hexToRgb(opp.shorts), sock: hexToRgb(opp.sock), number: [1, 1, 1] }, players: awayPlayers };
     try { matchRef.current?.stop(); } catch (e) {}
     const m = new Match(s3, canvasRef.current!, soundRef.current, home, away);
     m.onHud = onHud;
@@ -373,7 +374,7 @@ export default function Game() {
                 <div className="zv-owned">
                   {ownedList.map((p: any) => (
                     <div key={p.id} className={`zv-owner zv-t-${tierOf(p.rating)}`}>
-                      <b>{p.rating}</b><span>{p.name}</span><i>{p.pos}</i>
+                      <b>{p.rating}</b><img src={crestUrl(p.club)} alt="" /><span>{p.name}</span><i>{p.pos}</i>
                     </div>
                   ))}
                 </div>
