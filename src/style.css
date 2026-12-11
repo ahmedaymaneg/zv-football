@@ -1,11 +1,11 @@
-html, body, #root { margin: 0; min-height: 100%; }
-body { background: var(--ds-page); }
+html, body, #root { margin: 0; height: 100%; background: #05070d; overflow: hidden; }
+body { -webkit-tap-highlight-color: transparent; }
+.zv-page { position: fixed; inset: 0; }
 
 /* ---------- ZV Football ---------- */
-.zv-hero-wrap { margin: 4px 0 10px; }
-.zv-wrap { --zv-gold: #e9c46a; --zv-gold2: #f6e3a8; --zv-ink: #f2f5fb; --zv-dim: rgba(242,245,251,.62);
+.zv-wrap { position: absolute; inset: 0; --zv-gold: #e9c46a; --zv-gold2: #f6e3a8; --zv-ink: #f2f5fb; --zv-dim: rgba(242,245,251,.62);
   font-family: "SF Arabic", "Geeza Pro", "Segoe UI", Tahoma, system-ui, sans-serif; }
-.zv-stage { position: relative; width: 100%; height: clamp(300px, 36vw, 430px); border-radius: 16px; overflow: hidden;
+.zv-stage { position: relative; width: 100%; height: 100%; border-radius: 0; overflow: hidden;
   background: #05070d; color: var(--zv-ink); isolation: isolate; touch-action: none; user-select: none; -webkit-user-select: none; }
 .zv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .zv-vig { position: absolute; inset: 0; pointer-events: none; z-index: 1;
@@ -14,7 +14,7 @@ body { background: var(--ds-page); }
 .zv-err { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: #0a0f1a; color: #ffb4b4; padding: 20px; text-align: center; }
 
 .zv-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.zv-logo { font-weight: 900; font-size: 15px; letter-spacing: 1.5px; color: #fff; display: flex; align-items: baseline; gap: 4px;
+.zv-logo { font-weight: 900; font-size: clamp(14px, 2vw, 20px); letter-spacing: 1.5px; color: #fff; display: flex; align-items: baseline; gap: 4px;
   text-shadow: 0 2px 12px rgba(0,0,0,.6); }
 .zv-logo span { font-size: 8px; letter-spacing: 2.4px; color: var(--zv-gold); font-weight: 800; }
 .zv-topright { display: flex; align-items: center; gap: 6px; }
@@ -31,13 +31,13 @@ body { background: var(--ds-page); }
   background: linear-gradient(270deg, rgba(5,7,13,.92) 0%, rgba(5,7,13,.62) 38%, rgba(5,7,13,0) 68%); border-radius: 14px; }
 .zv-hero-badge { font-size: 9px; letter-spacing: 2px; color: var(--zv-gold); font-weight: 800; text-transform: uppercase;
   border: 1px solid rgba(233,196,106,.4); padding: 2px 8px; border-radius: 4px; }
-.zv-hero h1 { margin: 0; font-size: clamp(22px, 5.2vw, 38px); font-weight: 300; letter-spacing: 2px; line-height: 1;
+.zv-hero h1 { margin: 0; font-size: clamp(26px, 6vw, 62px); font-weight: 300; letter-spacing: 2px; line-height: 1;
   text-shadow: 0 6px 26px rgba(0,0,0,.65); }
 .zv-hero h1 b { font-weight: 900; background: linear-gradient(180deg, #fff, var(--zv-gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.zv-hero p { margin: 0; font-size: 11px; color: var(--zv-dim); max-width: 78%; }
+.zv-hero p { margin: 0; font-size: clamp(11px, 1.6vw, 15px); color: var(--zv-dim); max-width: 78%; }
 .zv-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
-.zv-btn { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); color: #fff; border-radius: 8px;
-  padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
+.zv-btn { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); color: #fff; border-radius: 10px;
+  padding: 10px 18px; font-size: clamp(12px, 1.7vw, 15px); font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
   backdrop-filter: blur(6px); transition: transform .12s ease, background .12s ease; }
 .zv-btn:active { transform: scale(.97); }
 .zv-btn-gold { background: linear-gradient(180deg, var(--zv-gold2), var(--zv-gold)); color: #1a1408; border-color: rgba(0,0,0,.2);
@@ -46,15 +46,15 @@ body { background: var(--ds-page); }
 .zv-home-stats { display: flex; gap: 6px; }
 .zv-home-stats > div { flex: 1; background: rgba(8,12,22,.6); border: 1px solid rgba(255,255,255,.08); border-radius: 8px;
   padding: 5px 6px; display: flex; flex-direction: column; align-items: center; }
-.zv-home-stats b { font-size: 13px; color: var(--zv-gold2); }
-.zv-home-stats span { font-size: 8px; color: var(--zv-dim); }
+.zv-home-stats b { font-size: clamp(14px, 2vw, 20px); color: var(--zv-gold2); }
+.zv-home-stats span { font-size: clamp(8px, 1.1vw, 11px); color: var(--zv-dim); }
 .zv-nav { display: flex; gap: 4px; background: rgba(6,9,16,.7); border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 3px; }
-.zv-nav button { flex: 1; background: none; border: 0; color: var(--zv-dim); font-size: 10px; font-weight: 700; padding: 6px 2px;
+.zv-nav button { flex: 1; background: none; border: 0; color: var(--zv-dim); font-size: clamp(10px, 1.5vw, 14px); font-weight: 700; padding: 6px 2px;
   border-radius: 7px; cursor: pointer; font-family: inherit; }
 .zv-nav button.on { background: linear-gradient(180deg, rgba(233,196,106,.24), rgba(233,196,106,.10)); color: #fff; box-shadow: inset 0 0 0 1px rgba(233,196,106,.35); }
 
 .zv-panel { }
-.zv-title { font-size: 13px; font-weight: 800; }
+.zv-title { font-size: clamp(13px, 1.8vw, 18px); font-weight: 800; }
 .zv-back { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #fff; width: 28px; height: 28px;
   border-radius: 8px; font-size: 18px; line-height: 1; cursor: pointer; font-family: inherit; }
 .zv-hint { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); background: rgba(200,40,40,.9);
@@ -63,7 +63,7 @@ body { background: var(--ds-page); }
 .zv-packs { flex: 1; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 6px; min-height: 0;
   scrollbar-width: none; }
 .zv-packs::-webkit-scrollbar { display: none; }
-.zv-pack { position: relative; flex: 0 0 132px; border-radius: 12px; padding: 9px; display: flex; flex-direction: column; gap: 3px;
+.zv-pack { position: relative; flex: 0 0 clamp(132px, 17vw, 190px); border-radius: 12px; padding: 9px; display: flex; flex-direction: column; gap: 3px;
   border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 10px 24px rgba(0,0,0,.45); }
 .zv-pack::after { content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
   background: linear-gradient(120deg, transparent 40%, rgba(255,255,255,.16) 50%, transparent 60%); }
@@ -189,10 +189,9 @@ body { background: var(--ds-page); }
   border-radius: 14px 14px 0 0; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
 .zv-picker-head { font-size: 11px; font-weight: 800; color: var(--zv-gold2); }
 .zv-picker-list { overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
-.zv-status { margin-top: 6px; font-size: 11px; color: var(--ds-ink-2, #5b6472); text-align: center; }
+.zv-status { position: absolute; bottom: 1px; left: 0; right: 0; font-size: 9px; color: rgba(255,255,255,.35); text-align: center; pointer-events: none; z-index: 3; }
 
 @media (min-width: 768px) {
-  .zv-stage { height: clamp(340px, 34vw, 460px); }
   .zv-hero h1 { font-size: 44px; }
   .zv-pack { flex: 0 0 160px; }
   .zv-slot { width: 46px; }

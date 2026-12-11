@@ -111,7 +111,7 @@ export function buildScene(canvas: HTMLCanvasElement): Scene3D {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.28;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0a1120');
@@ -120,7 +120,7 @@ export function buildScene(canvas: HTMLCanvasElement): Scene3D {
   const camera = new THREE.PerspectiveCamera(38, 2.4, 0.3, 400);
 
   // lights
-  const hemi = new THREE.HemisphereLight('#9fc4ff', '#1d3a24', 0.55);
+  const hemi = new THREE.HemisphereLight('#9fc4ff', '#22422a', 0.75);
   scene.add(hemi);
   const amb = new THREE.AmbientLight('#ffffff', 0.35);
   scene.add(amb);
