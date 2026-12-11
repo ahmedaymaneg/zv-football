@@ -167,6 +167,7 @@ export default function Game() {
     if (!s3) return;
     soundRef.current?.init();
     soundRef.current?.resume();
+    soundRef.current?.stopMusic();
     const opp = OPPONENTS[(Math.random() * OPPONENTS.length) | 0];
     const mine = (saveRef.current?.squad || START.squad).map((id: string | null) => (id ? byId(id) : null)).filter(Boolean) as any[];
     const all = (saveRef.current?.owned || START.owned).map((id: string) => byId(id)).filter(Boolean) as any[];
@@ -276,7 +277,12 @@ export default function Game() {
 
   return (
     <div className="zv-wrap">
-      <div className="zv-stage" ref={stageRef} dir="rtl">
+      <div className="zv-stage" ref={stageRef} dir="rtl" onPointerDown={() => {
+        const snd = soundRef.current;
+        if (!snd) return;
+        snd.init(); snd.resume();
+        if (screen !== 'match') snd.startMusic();
+      }}>
         <canvas ref={canvasRef} className="zv-canvas" />
         <div className="zv-vig" />
         {err && <div className="zv-err">{err}</div>}

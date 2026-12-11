@@ -27,7 +27,7 @@ export class Match {
   home: TeamInfo;
   away: TeamInfo;
   ents: Ent[] = [];
-  ball = { x: 0, y: 0.11, z: 0, vx: 0, vy: 0, vz: 0, spin: 0, rot: 0 };
+  ball = { x: 0, y: 0.11, z: 0, vx: 0, vy: 0, vz: 0, spin: 0, rot: 0, curve: 0 };
   owner = -1;
   controlled = 5;
   manualT = 0;
@@ -161,6 +161,8 @@ export class Match {
     }
     // play
     this.clock += dt;
+    const near = Math.max(0, 1 - Math.abs(this.ball.x) / PITCH_X);
+    this.sound.setCrowd(0.05 + near * 0.12);
     if (this.clock >= this.duration) {
       this.state = 'end';
       this.sound.whistle();
@@ -363,6 +365,7 @@ export class Match {
     const power = clamp(19 + (e.p.shot / 99) * 13, 19, 33) * (0.94 + Math.random() * 0.12);
     this.ball.vx = (dx / d) * power * acc;
     this.ball.vz = (dz / d) * power * acc;
+    this.ball.curve = (Math.random() - 0.5) * 0.9 * (0.4 + e.p.drib / 140);
     this.ball.vy = clamp(d * 0.06, 0.8, 3.6) * (0.8 + Math.random() * 0.4);
     this.ball.y = 0.18;
     e.cool = 0.35;
@@ -389,6 +392,13 @@ export class Match {
     }
     // free ball
     b.vy -= 15 * dt;
+    if (b.curve && b.y > 0.2) {
+      const sp = Math.hypot(b.vx, b.vz) || 1;
+      const cx = -b.vz / sp, cz = b.vx / sp;
+      b.vx += cx * b.curve * dt * 9;
+      b.vz += cz * b.curve * dt * 9;
+      b.curve *= 1 - dt * 0.9;
+    }
     b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
     if (b.y < 0.11) {
       b.y = 0.11;
@@ -402,8 +412,24 @@ export class Match {
     // keepers
     this.ents.forEach((e, i) => {
       if (!e.isGK) return;
+      const dir = e.team === 0 ? 1 : -1;
+      const gx = dir * PITCH_X;
+      const toGoal = (gx - b.x) * dir;
+      if (toGoal > 0 && toGoal < 20 && Math.abs(b.vz) > 5 && e.anim !== 'dive') {
+        const tHit = Math.abs((gx - b.x) / (b.vx || 0.01));
+        if (tHit < 1.1) {
+          const predZ = b.z + b.vz * tHit;
+          if (Math.abs(predZ) < GOAL_HALF + 1.8) {
+            e.anim = 'dive'; e.animT = 0;
+            e.pose.roll = (predZ > e.z ? 1 : -1) * 1.1;
+            e.pose.y = 0.4;
+            e.vz = clamp((predZ - e.z) * 5, -9, 9);
+          }
+        }
+      }
       const dd = Math.hypot(b.x - e.x, b.z - e.z);
-      if (dd < 1.35 && b.y < 2.3 && Math.hypot(b.vx, b.vz) < 34) {
+      const reach = e.anim === 'dive' ? 1.85 : 1.35;
+      if (dd < reach && b.y < 2.4 && Math.hypot(b.vx, b.vz) < 34) {
         this.owner = i; e.cool = 0; this.sound.save();
         if (e.team === 1) this.sound.speak('إنقاذ من الحارس');
         setTimeout(() => { if (this.owner === i) { e.aiT = 0; this.owner = -1; const dir = e.team === 0 ? 1 : -1; b.vx = dir * 14; b.vz = (Math.random() - 0.5) * 10; b.vy = 3; b.y = 0.5; e.cool = 0.4; } }, 900);
@@ -463,6 +489,7 @@ export class Match {
 
   animAll(dt: number) {
     this.ents.forEach((e) => {
+      if (e.anim === 'dive') { e.animT += dt; if (e.animT > 0.9) { e.anim = 'run'; e.pose.roll = 0; e.pose.y = 0; } }
       const sp = Math.hypot(e.vx, e.vz);
       e.gait += dt * (2.2 + sp * 0.9);
       if (e.anim === 'kick') { e.animT += dt; if (e.animT > 0.42) e.anim = 'run'; }

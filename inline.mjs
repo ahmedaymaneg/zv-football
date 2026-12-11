@@ -1,0 +1,15 @@
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+const dir = 'docs/assets';
+const files = readdirSync(dir);
+const js = files.find((f) => f.endsWith('.js'));
+const css = files.find((f) => f.endsWith('.css'));
+let html = readFileSync('docs/index.html', 'utf8');
+const jsCode = readFileSync(`${dir}/${js}`, 'utf8');
+const cssCode = readFileSync(`${dir}/${css}`, 'utf8');
+html = html.replace(new RegExp(`<script[^>]*src="[^"]*${js}"[^>]*></script>`), '');
+html = html.replace(new RegExp(`<link[^>]*href="[^"]*${css}"[^>]*>`), '');
+html = html.replace('</head>', `<style>${cssCode}</style>\n</head>`);
+html = html.replace('</body>', `<script type="module">${jsCode}</script>\n</body>`);
+writeFileSync('zv-football.html', html);
+const kb = (Buffer.byteLength(html) / 1024).toFixed(0);
+console.log('wrote zv-football.html', kb + 'KB');

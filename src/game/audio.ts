@@ -94,6 +94,49 @@ export class Sound {
       S.speak(u);
     } catch (e) {}
   }
+  music: any = null;
+  startMusic() {
+    if (!this.ctx || this.music) return;
+    try {
+      const t = this.ctx.currentTime;
+      const g = this.ctx.createGain(); g.gain.value = 0.0; g.connect(this.master);
+      const filt = this.ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 1400; filt.Q.value = 0.8;
+      filt.connect(g);
+      const chords = [[220, 277.2, 329.6], [196, 246.9, 293.7], [174.6, 220, 261.6], [196, 246.9, 293.7]];
+      const oscs: any[] = [];
+      chords.forEach((ch, i) => {
+        ch.forEach((f) => {
+          const o = this.ctx.createOscillator();
+          o.type = 'triangle'; o.frequency.value = f;
+          const og = this.ctx.createGain();
+          og.gain.value = 0.0;
+          o.connect(og); og.connect(filt);
+          o.start(t);
+          const start = t + i * 4;
+          og.gain.setValueAtTime(0.0001, start);
+          og.gain.linearRampToValueAtTime(0.055, start + 1.2);
+          og.gain.linearRampToValueAtTime(0.0001, start + 3.9);
+          oscs.push(o);
+        });
+      });
+      const pulse = this.ctx.createOscillator();
+      pulse.type = 'sine'; pulse.frequency.value = 55;
+      const pg = this.ctx.createGain(); pg.gain.value = 0.05;
+      pulse.connect(pg); pg.connect(this.master); pulse.start(t);
+      g.gain.linearRampToValueAtTime(0.5, t + 2);
+      this.music = { g, oscs, pulse, filt };
+    } catch (e) {}
+  }
+  stopMusic() {
+    try {
+      if (!this.music) return;
+      const t = this.ctx.currentTime;
+      this.music.g.gain.linearRampToValueAtTime(0.0001, t + 0.6);
+      const m = this.music;
+      this.music = null;
+      setTimeout(() => { try { m.oscs.forEach((o: any) => o.stop()); m.pulse.stop(); } catch (e) {} }, 800);
+    } catch (e) {}
+  }
   setEnabled(on: boolean) {
     this.enabled = on;
     try { if (this.master && this.ctx) this.master.gain.setTargetAtTime(on ? 0.9 : 0, this.ctx.currentTime, 0.1); } catch (e) {}
