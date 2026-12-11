@@ -45,7 +45,7 @@ export class Match {
   last = 0;
   hudT = 0;
   onHud: (s: any) => void = () => {};
-  idm = m4new();
+  idm: any = null;
   goalFlash = 0;
   paused = false;
   batch: any;
