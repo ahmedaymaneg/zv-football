@@ -10,12 +10,12 @@ function pitchTexture(): THREE.CanvasTexture {
   c.width = W; c.height = H;
   const g = c.getContext('2d')!;
   // base grass
-  g.fillStyle = '#2f7d43'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#3d9257'; g.fillRect(0, 0, W, H);
   // mowing stripes
   const stripes = 16;
   for (let i = 0; i < stripes; i++) {
     const x0 = (i * W) / stripes;
-    g.fillStyle = i % 2 ? '#2a723d' : '#33854a';
+    g.fillStyle = i % 2 ? '#37874d' : '#419a5c';
     g.fillRect(x0, 0, W / stripes, H);
   }
   // subtle noise
@@ -108,10 +108,10 @@ export function buildScene(canvas: HTMLCanvasElement): Scene3D {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.28;
+  renderer.toneMappingExposure = 1.42;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0a1120');
@@ -124,7 +124,7 @@ export function buildScene(canvas: HTMLCanvasElement): Scene3D {
   scene.add(hemi);
   const amb = new THREE.AmbientLight('#ffffff', 0.35);
   scene.add(amb);
-  const sun = new THREE.DirectionalLight('#fff6e0', 2.1);
+  const sun = new THREE.DirectionalLight('#fff6e0', 2.6);
   sun.position.set(28, 46, 20);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);

@@ -511,14 +511,14 @@ export class Match {
   camUpdate(dt: number) {
     const b = this.ball;
     const targetX = b.x + 5;
-    const camX = clamp(b.x - 17, -PITCH_X - 5, PITCH_X - 9);
-    const camY = 11.5 + Math.min(4, Math.hypot(b.vx, b.vz) * 0.05);
-    const camZ = clamp(b.z * 0.6, -11, 11);
+    const camX = clamp(b.x - 14.5, -PITCH_X - 4, PITCH_X - 8);
+    const camY = 8.8 + Math.min(3.5, Math.hypot(b.vx, b.vz) * 0.05);
+    const camZ = clamp(b.z * 0.62, -10, 10);
     this.cam.x = damp(this.cam.x, camX, 3.4, dt);
     this.cam.y = damp(this.cam.y, camY, 3.0, dt);
     this.cam.z = damp(this.cam.z, camZ, 3.2, dt);
     this.cam.tx = damp(this.cam.tx, targetX, 4.2, dt);
-    this.cam.ty = damp(this.cam.ty, 1.2, 4, dt);
+    this.cam.ty = damp(this.cam.ty, 1.0, 4, dt);
     this.cam.tz = damp(this.cam.tz, b.z * 0.85, 4.2, dt);
   }
 
