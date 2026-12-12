@@ -19,7 +19,13 @@ namespace ZV
 
             Ball ball = Ball.Create(RigRoot);
             Match = new MatchSim();
-            Match.Setup(ball, RigRoot, new int[] { 0, 3 }, new int[] { 4, 2 }, 0);
+            // two real clubs, kits drawn to match: deep blue and garnet against white
+            int a = Random.Range(0, Data.Clubs.Length);
+            int b = Random.Range(0, Data.Clubs.Length);
+            if (b == a) b = (a + 3) % Data.Clubs.Length;
+            TeamA = Data.Clubs[a];
+            TeamB = Data.Clubs[b];
+            Match.Setup(ball, RigRoot, new int[] { 1, 0 }, new int[] { 2, 3 }, 0);
             Match.ball.Place(new Vector3(0f, Ball.Radius, 0f));
             Match.phase = MatchPhase.Intro;
             Match.introT = 0f;
@@ -100,8 +106,8 @@ namespace ZV
                 float iw = 900f;
                 float ix = UI.VW * 0.5f - iw * 0.5f;
                 Ui.Chamfer(1, ix, 340f, iw, 190f, 18f, new Color(0.03f, 0.04f, 0.06f, 0.82f * a));
-                Ui.TextAligned(1, "ZV", ix + 200f, 396f, 66f, new Color(1f, 1f, 1f, a), true, Align.Center);
-                Ui.TextAligned(1, "الخصم", ix + iw - 200f, 396f, 58f, new Color(1f, 1f, 1f, a), true, Align.Center);
+                Ui.TextAligned(1, TeamA, ix + 240f, 396f, 54f, new Color(1f, 1f, 1f, a), true, Align.Center);
+                Ui.TextAligned(1, TeamB, ix + iw - 240f, 396f, 54f, new Color(1f, 1f, 1f, a), true, Align.Center);
                 Ui.TextAligned(1, "VS", ix + iw * 0.5f, 404f, 46f, new Color(Palette.Accent2.r, Palette.Accent2.g, Palette.Accent2.b, a), true, Align.Center);
                 Ui.TextAligned(1, "الدوري الودي", ix + iw * 0.5f, 468f, 26f, new Color(Palette.TextDim.r, Palette.TextDim.g, Palette.TextDim.b, a), false, Align.Center);
                 return;
@@ -120,8 +126,8 @@ namespace ZV
             string clock = mins.ToString("00") + ":" + secs.ToString("00");
             Ui.TextAligned(1, clock, UI.VW * 0.5f, 118f, 28f, Palette.Accent, true, Align.Center);
 
-            Ui.TextAligned(1, "ZV", x - 20f, 40f, 30f, Palette.TextDim, true, Align.Right);
-            Ui.TextAligned(1, "الخصم", x + w + 20f, 40f, 30f, Palette.TextDim, true, Align.Left);
+            Ui.TextAligned(1, TeamA, x - 20f, 40f, 28f, Palette.TextDim, true, Align.Right);
+            Ui.TextAligned(1, TeamB, x + w + 20f, 40f, 28f, Palette.TextDim, true, Align.Left);
 
             if (Match.bannerT > 0f)
             {
@@ -230,7 +236,8 @@ namespace ZV
             Ui.Chamfer(1, x, y, w, h, 22f, Palette.BgPanel);
             Ui.Rect(1, x, y, w, 6f, Palette.Accent);
 
-            Ui.TextAligned(1, "نهاية المباراة", UI.VW * 0.5f, y + 34f, 44f, Palette.TextDim, true, Align.Center);
+            Ui.TextAligned(1, "نهاية المباراة", UI.VW * 0.5f, y + 26f, 38f, Palette.TextDim, true, Align.Center);
+            Ui.TextAligned(1, TeamA + "  ضد  " + TeamB, UI.VW * 0.5f, y + 74f, 26f, Palette.TextDim, false, Align.Center);
             Ui.TextAligned(1, Match.score0 + " - " + Match.score1, UI.VW * 0.5f, y + 100f, 96f, Palette.TextMain, true, Align.Center);
 
             string verdict = Match.score0 > Match.score1 ? "فوز" : (Match.score0 == Match.score1 ? "تعادل" : "خسارة");

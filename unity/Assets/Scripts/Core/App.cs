@@ -38,6 +38,8 @@ namespace ZV
         public bool WorldBuilt;
         public int KitA0 = 0;
         public int KitB0 = 3;
+        public string TeamA = "برشلونة";
+        public string TeamB = "ريال مدريد";
         public float MatchBannerT;
         public int LastReward;
         public float ResultT;
