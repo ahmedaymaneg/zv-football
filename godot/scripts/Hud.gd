@@ -146,14 +146,14 @@ func _build() -> void:
 	msg_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.08, 0.9))
 	radar = Radar.new()
 	radar.hud = self
-	radar.size = Vector2(300, 196)
-	radar.position = Vector2(28, 636)
+	radar.size = Vector2(272, 178)
+	radar.position = Vector2(26, 650)
 	radar.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(radar)
 	stick = Stick.new()
 	stick.hud = self
-	stick.size = Vector2(220, 220)
-	stick.position = Vector2(310, 612)
+	stick.size = Vector2(214, 214)
+	stick.position = Vector2(352, 618)
 	stick.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(stick)
 	btn_shoot = _btn("تسديد", Color(0.98, 0.62, 0.20), Vector2(1660, 606), 172)

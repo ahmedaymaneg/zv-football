@@ -60,11 +60,11 @@ func _make_env() -> void:
 	sun.light_energy = 2.6
 	sun.light_color = Color(1.0, 0.96, 0.88)
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 150.0
-	sun.shadow_bias = 0.02
-	sun.shadow_normal_bias = 1.0
-	sun.shadow_blur = 1.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 55.0
+	sun.shadow_bias = 0.03
+	sun.shadow_normal_bias = 1.1
+	sun.shadow_blur = 1.1
 	sun.shadow_opacity = 1.0
 	add_child(sun)
 
@@ -208,8 +208,8 @@ func _make_stands() -> void:
 	var step_h := 0.60
 	var step_d := 1.55
 	var rows := 15
-	var col_a := Color(0.22, 0.24, 0.32)
-	var col_b := Color(0.28, 0.30, 0.40)
+	var col_a := Color(0.16, 0.18, 0.25)
+	var col_b := Color(0.21, 0.23, 0.31)
 	var crowd_xf: Array = []
 	var crowd_col: Array = []
 	var palette := [Color(0.24, 0.26, 0.32), Color(0.32, 0.34, 0.40), Color(0.15, 0.17, 0.22),
@@ -268,44 +268,46 @@ void fragment() {
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = _crowd_mesh()
+	mm.mesh = _crowd_body()
 	mm.instance_count = crowd_xf.size()
+	var mm2 := MultiMesh.new()
+	mm2.transform_format = MultiMesh.TRANSFORM_3D
+	mm2.mesh = _crowd_head()
+	mm2.instance_count = crowd_xf.size()
 	for i in range(crowd_xf.size()):
 		var t := Transform3D(Basis(Vector3.UP, rng.randf_range(-0.5, 0.5)), crowd_xf[i])
 		mm.set_instance_transform(i, t)
 		mm.set_instance_color(i, crowd_col[i])
+		mm2.set_instance_transform(i, t)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	mmi.material_override = crowd_mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
+	var mmi2 := MultiMeshInstance3D.new()
+	mmi2.multimesh = mm2
+	mmi2.material_override = Geo.mat(Color(0.34, 0.25, 0.19), 0.92)
+	mmi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi2)
 
-func _crowd_mesh() -> ArrayMesh:
+func _crowd_body() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var box := BoxMesh.new()
 	box.size = Vector3(0.34, 0.46, 0.26)
 	st.append_from(box, 0, Transform3D(Basis(), Vector3.ZERO))
+	return st.commit()
+
+func _crowd_head() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var head := SphereMesh.new()
-	head.radius = 0.115
-	head.height = 0.26
+	head.radius = 0.098
+	head.height = 0.22
 	head.radial_segments = 8
 	head.rings = 5
 	st.append_from(head, 0, Transform3D(Basis(), Vector3(0, 0.34, 0)))
-	var mesh := st.commit()
-	var arr := mesh.surface_get_arrays(0)
-	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var cols := PackedColorArray()
-	cols.resize(verts.size())
-	for i in range(verts.size()):
-		if verts[i].y > 0.20:
-			cols[i] = Color(0.92, 0.78, 0.64)
-		else:
-			cols[i] = Color(1.0, 1.0, 1.0)
-	arr[Mesh.ARRAY_COLOR] = cols
-	var m2 := ArrayMesh.new()
-	m2.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return m2
+	return st.commit()
 
 func _make_floodlights() -> void:
 	var metal := Color(0.30, 0.32, 0.36)
@@ -322,11 +324,11 @@ func _make_floodlights() -> void:
 					lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var sp := SpotLight3D.new()
 			sp.position = base + Vector3(0, 31.0, 0)
-			sp.light_energy = 3.2
+			sp.light_energy = 0.85
 			sp.light_color = Color(1.0, 0.97, 0.92)
-			sp.spot_range = 130.0
-			sp.spot_angle = 42.0
-			sp.spot_attenuation = 0.6
+			sp.spot_range = 92.0
+			sp.spot_angle = 34.0
+			sp.spot_attenuation = 1.4
 			sp.shadow_enabled = false
 			add_child(sp)
 			sp.look_at(Vector3(0, 0, 0), Vector3.UP)

@@ -183,6 +183,18 @@ func face_dir(d: Vector3) -> void:
 
 func tick(dt: float, move_speed: float) -> void:
 	st_t += dt
+	if st == "dive" and st_t > 0.95:
+		set_state("idle")
+	elif st == "kick" and st_t > 0.62:
+		set_state("idle")
+	elif st == "tackle" and st_t > 1.3:
+		set_state("idle")
+	elif st == "header" and st_t > 0.95:
+		set_state("idle")
+	elif st == "fall" and st_t > 1.4:
+		set_state("idle")
+	elif st == "throw" and st_t > 0.95:
+		set_state("idle")
 	speed = move_speed
 	var target_lean := 0.0
 	if st == "run" or st == "sprint":
@@ -230,47 +242,55 @@ func _apply() -> void:
 			knee_r = 8.0
 			head_y = sin(st_t * 0.7) * 8.0
 		"run", "sprint":
-			var amp: float = 1.0 if st == "run" else 1.28
+			var amp: float = 1.0 if st == "run" else 1.3
 			var sw := sin(phase)
 			var cw := cos(phase)
-			thigh_r = -34.0 * amp * sw
-			thigh_l = 34.0 * amp * sw
-			knee_r = 18.0 + 62.0 * amp * maxf(0.0, -cw)
-			knee_l = 18.0 + 62.0 * amp * maxf(0.0, cw)
-			foot_r = -12.0 * sw
-			foot_l = 12.0 * sw
-			arm_sw = 40.0 * amp
+			thigh_r = -40.0 * amp * sw
+			thigh_l = 40.0 * amp * sw
+			knee_r = 14.0 + 76.0 * amp * maxf(0.0, -cw)
+			knee_l = 14.0 + 76.0 * amp * maxf(0.0, cw)
+			foot_r = -15.0 * sw
+			foot_l = 15.0 * sw
+			arm_sw = 52.0 * amp
 			sh_r_x = arm_sw * sw
 			sh_l_x = -arm_sw * sw
-			arm_bend = -70.0
-			hip_twist = -6.0 * sw
-			chest_y = 6.0 * sw
-			bob = absf(cos(phase)) * 0.045 * amp
-			head_x = -4.0
+			sh_l_z = 13.0
+			sh_r_z = -13.0
+			arm_bend = -86.0
+			hip_twist = -9.0 * sw
+			chest_y = 10.0 * sw
+			head_y = -7.0 * sw
+			bob = absf(cos(phase)) * 0.05 * amp
+			head_x = -5.0
 		"kick":
 			var t := st_t
-			if t < 0.16:
-				var k: float = t / 0.16
-				thigh_r = lerpf(0.0, 34.0, k)
-				knee_r = lerpf(10.0, 78.0, k)
-				chest_x -= 8.0 * k
-				sh_l_x = -30.0 * k
-			elif t < 0.30:
-				var k2: float = (t - 0.16) / 0.14
-				thigh_r = lerpf(34.0, -58.0, k2)
-				knee_r = lerpf(78.0, 8.0, k2)
-				chest_x += 14.0 * k2
-				sh_l_x = -30.0 + 45.0 * k2
+			if t < 0.12:
+				var k: float = t / 0.12
+				thigh_r = lerpf(0.0, 44.0, k)
+				knee_r = lerpf(10.0, 94.0, k)
+				chest_x -= 9.0 * k
+				chest_y -= 13.0 * k
+				sh_l_x = -36.0 * k
+				sh_r_x = 22.0 * k
+			elif t < 0.22:
+				var k2: float = (t - 0.12) / 0.10
+				thigh_r = lerpf(44.0, -66.0, k2)
+				knee_r = lerpf(94.0, 4.0, k2)
+				chest_x += 17.0 * k2
+				chest_y += 15.0 * k2
+				sh_l_x = lerpf(-36.0, 18.0, k2)
+				sh_r_x = lerpf(22.0, -14.0, k2)
 			else:
-				var k3: float = clampf((t - 0.30) / 0.35, 0.0, 1.0)
-				thigh_r = lerpf(-58.0, 0.0, k3)
-				knee_r = lerpf(8.0, 10.0, k3)
-				chest_x = lerpf(14.0, 0.0, k3)
-				sh_l_x = lerpf(15.0, 0.0, k3)
-			thigh_l = -6.0
-			knee_l = 14.0
-			sh_r_x = 24.0
-			bob = -0.02
+				var k3: float = clampf((t - 0.22) / 0.40, 0.0, 1.0)
+				thigh_r = lerpf(-66.0, 0.0, k3)
+				knee_r = lerpf(4.0, 10.0, k3)
+				chest_x = lerpf(17.0, 0.0, k3)
+				chest_y = lerpf(15.0, 0.0, k3)
+				sh_l_x = lerpf(18.0, 0.0, k3)
+				sh_r_x = lerpf(-14.0, 0.0, k3)
+			thigh_l = -9.0
+			knee_l = 17.0
+			bob = -0.035 * sin(minf(1.0, t / 0.22) * PI)
 		"pass":
 			var t4 := st_t
 			var k4: float = clampf(t4 / 0.35, 0.0, 1.0)
@@ -322,19 +342,20 @@ func _apply() -> void:
 				knee_l = lerpf(62.0, 8.0, k9)
 		"dive":
 			var t7 := st_t
-			var k10: float = clampf(t7 / 0.28, 0.0, 1.0)
-			var k11: float = clampf((t7 - 0.28) / 0.45, 0.0, 1.0)
-			body_roll = -84.0 * k10 * dive_dir
-			body_y = 0.30 * sin(k10 * PI * 0.9) - 0.18 * k11
-			body_pitch = -8.0 * k10
-			sh_l_z = 8.0 + 78.0 * k10
-			sh_r_z = -8.0 - 78.0 * k10
-			sh_l_x = -30.0 * k10
-			sh_r_x = -30.0 * k10
-			thigh_l = -14.0 * k10
-			thigh_r = 10.0 * k10
-			knee_l = 10.0 + 26.0 * k10
-			knee_r = 10.0 + 18.0 * k10
+			var k10: float = clampf(t7 / 0.26, 0.0, 1.0)
+			var k11: float = clampf((t7 - 0.26) / 0.50, 0.0, 1.0)
+			body_roll = -74.0 * k10 * dive_dir
+			body_y = 0.14 * sin(k10 * PI * 0.8) - 0.22 * k11
+			body_pitch = -12.0 * k10
+			sh_l_z = 8.0 + 86.0 * k10
+			sh_r_z = -8.0 - 86.0 * k10
+			sh_l_x = -48.0 * k10
+			sh_r_x = -44.0 * k10
+			arm_bend = -18.0
+			thigh_l = -24.0 * k10
+			thigh_r = -4.0 * k10
+			knee_l = 10.0 + 34.0 * k10
+			knee_r = 10.0 + 48.0 * k10
 		"celebrate":
 			var t8 := st_t
 			var bounce: float = absf(sin(t8 * 5.0))
