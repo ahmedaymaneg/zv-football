@@ -8,6 +8,7 @@ namespace ZV
         public static Material Toon;
         public static Material Transparent;
         public static Material Crowd;
+        public static Material Sky;
         public static Material UI;
         public static Texture2D White;
 
@@ -27,6 +28,7 @@ namespace ZV
             Toon = new Material(toon);
             Transparent = new Material(trans);
             Crowd = new Material(crowd);
+            Sky = new Material(Load("ZVSky", "ZV/Sky"));
             UI = new Material(ui);
 
             White = new Texture2D(1, 1, TextureFormat.RGBA32, false);

@@ -62,7 +62,7 @@ namespace ZV
             WorldCam = camGo.AddComponent<Camera>();
             WorldCam.clearFlags = CameraClearFlags.SolidColor;
             WorldCam.backgroundColor = new Color(0.035f, 0.05f, 0.08f, 1f);
-            WorldCam.fieldOfView = 42f;
+            WorldCam.fieldOfView = 46f;
             WorldCam.nearClipPlane = 0.25f;
             WorldCam.farClipPlane = 500f;
             WorldCam.cullingMask = ~(1 << 5);
@@ -163,10 +163,13 @@ namespace ZV
             if (WorldBuilt) return;
             StadiumRoot = new GameObject("Stadium");
             StadiumRoot.transform.SetParent(WorldRoot, false);
+            World.BuildSky(StadiumRoot.transform, Mats.Sky);
             World.BuildStadium(StadiumRoot.transform, Mats.Toon, Mats.Crowd, Mats.Toon);
             World.BuildPitch(StadiumRoot.transform, Mats.Toon);
             World.BuildGoals(StadiumRoot.transform, Mats.Toon, Mats.Transparent);
             World.BuildBoards(StadiumRoot.transform, Mats.Toon);
+            World.BuildFlags(StadiumRoot.transform, Mats.Toon);
+            World.BuildDugouts(StadiumRoot.transform, Mats.Toon);
             WorldBuilt = true;
         }
 

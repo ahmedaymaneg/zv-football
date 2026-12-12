@@ -59,7 +59,7 @@ namespace ZV
         void FollowCamera()
         {
             Vector3 b = Match.ball.tr.position;
-            Vector3 desired = new Vector3(b.x * 0.72f, 14.5f, -37f + b.z * 0.06f);
+            Vector3 desired = new Vector3(b.x * 0.72f, 17f, -40f + b.z * 0.06f);
             Vector3 pos = WorldCam.transform.position;
             pos = Vector3.Lerp(pos, desired, 1f - Mathf.Exp(-2.6f * Time.deltaTime));
             WorldCam.transform.position = pos;

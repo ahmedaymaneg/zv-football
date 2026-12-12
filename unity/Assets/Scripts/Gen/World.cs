@@ -180,7 +180,7 @@ namespace ZV
                     float depth = 1.35f;
                     float z = zBase + s * (tier * depth);
                     stands.AddBox(new Vector3(0f, h * 0.5f, z), new Vector3(len, h, depth), tier % 2 == 0 ? Palette.StandDark : Palette.StandMid);
-                    CrowdRow(crowd, new Vector3(-len * 0.5f, h, z - s * 0.3f), new Vector3(len, 0f, 0f), s, 76);
+                    CrowdRow(crowd, new Vector3(-len * 0.5f, h, z - s * 0.3f), new Vector3(len, 0f, 0f), s, 118);
                 }
                 // roof
                 stands.AddBox(new Vector3(0f, 13.5f, zBase + s * 7.5f), new Vector3(len, 0.7f, 17f), Palette.Roof);
@@ -198,7 +198,7 @@ namespace ZV
                     float depth = 1.35f;
                     float x = xBase + s * (tier * depth);
                     stands.AddBox(new Vector3(x, h * 0.5f, 0f), new Vector3(depth, h, len), tier % 2 == 0 ? Palette.StandDark : Palette.StandMid);
-                    CrowdRow(crowd, new Vector3(x - s * 0.3f, h, -len * 0.5f), new Vector3(0f, 0f, len), s, 48);
+                    CrowdRow(crowd, new Vector3(x - s * 0.3f, h, -len * 0.5f), new Vector3(0f, 0f, len), s, 74);
                 }
                 stands.AddBox(new Vector3(xBase + s * 6.5f, 11.5f, 0f), new Vector3(15f, 0.7f, len), Palette.Roof);
             }
@@ -243,6 +243,69 @@ namespace ZV
                 mb.AddQuad(a, b, b + Vector3.up * h, a + Vector3.up * h, c);
                 mb.AddSphere(p + Vector3.up * (h + 0.12f), 0.13f, 5, 3, c);
             }
+        }
+
+        /// <summary>A sky dome so the horizon is not empty black behind the stands.</summary>
+        public static GameObject BuildSky(Transform parent, Material mat)
+        {
+            MeshBuilder mb = new MeshBuilder();
+            int seg = 40;
+            float r = 230f;
+            float yTop = 120f;
+            float yBot = -6f;
+            Color cTop = new Color(0.015f, 0.022f, 0.045f, 1f);
+            Color cMid = new Color(0.055f, 0.075f, 0.135f, 1f);
+            Color cHor = new Color(0.11f, 0.14f, 0.20f, 1f);
+            for (int i = 0; i < seg; i++)
+            {
+                float a0 = (float)i / seg * Mathf.PI * 2f;
+                float a1 = (float)(i + 1) / seg * Mathf.PI * 2f;
+                Vector3 p0 = new Vector3(Mathf.Cos(a0) * r, 0f, Mathf.Sin(a0) * r);
+                Vector3 p1 = new Vector3(Mathf.Cos(a1) * r, 0f, Mathf.Sin(a1) * r);
+                // two bands: horizon to mid, mid to top
+                mb.AddQuad(p0 + Vector3.up * yBot, p1 + Vector3.up * yBot,
+                           p1 + Vector3.up * 26f, p0 + Vector3.up * 26f, cHor);
+                mb.AddQuad(p0 + Vector3.up * 26f, p1 + Vector3.up * 26f,
+                           p1 + Vector3.up * 60f, p0 + Vector3.up * 60f, cMid);
+                mb.AddQuad(p0 + Vector3.up * 60f, p1 + Vector3.up * 60f,
+                           p1 + Vector3.up * yTop, p0 + Vector3.up * yTop, cTop);
+            }
+            return Object("sky", mb.Build("sky"), mat, parent);
+        }
+
+        /// <summary>Corner flags, because their absence is the first thing you notice on a pitch.</summary>
+        public static GameObject BuildFlags(Transform parent, Material mat)
+        {
+            MeshBuilder mb = new MeshBuilder();
+            for (int sx = -1; sx <= 1; sx += 2)
+            {
+                for (int sz = -1; sz <= 1; sz += 2)
+                {
+                    Vector3 basePos = new Vector3(sx * HalfL, 0f, sz * HalfW);
+                    mb.AddCylinderBetween(basePos, basePos + Vector3.up * 1.6f, 0.035f, 0.03f, 6, Color.white);
+                    Vector3 a = basePos + Vector3.up * 1.6f;
+                    Vector3 b = a + new Vector3(-sx * 0.42f, 0f, 0f);
+                    Vector3 c = a + new Vector3(-sx * 0.42f, -0.28f, 0f);
+                    mb.AddTri(a, b, c, Palette.Accent2);
+                }
+            }
+            return Object("flags", mb.Build("flags"), mat, parent);
+        }
+
+        /// <summary>Dugouts on the far touchline.</summary>
+        public static GameObject BuildDugouts(Transform parent, Material mat)
+        {
+            MeshBuilder mb = new MeshBuilder();
+            for (int i = -1; i <= 1; i += 2)
+            {
+                float x = i * 18f;
+                float z = HalfW + 3.2f;
+                mb.AddBox(new Vector3(x, 0.45f, z), new Vector3(11f, 0.9f, 2.4f), Palette.StandDark);
+                mb.AddBox(new Vector3(x, 1.9f, z + 1.0f), new Vector3(11f, 0.14f, 2.6f), Palette.Roof);
+                mb.AddBox(new Vector3(x - 5.4f, 1.1f, z), new Vector3(0.14f, 2.2f, 2.4f), Palette.StandMid);
+                mb.AddBox(new Vector3(x + 5.4f, 1.1f, z), new Vector3(0.14f, 2.2f, 2.4f), Palette.StandMid);
+            }
+            return Object("dugouts", mb.Build("dugouts"), mat, parent);
         }
 
         public static GameObject BuildBoards(Transform parent, Material mat)
