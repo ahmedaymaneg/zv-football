@@ -68,6 +68,11 @@ namespace ZV
         public float Scale = 1f;
         public float OffX;
         public float OffY;
+        public int ForceW;
+        public int ForceH;
+
+        public float SW { get { return ForceW > 0 ? ForceW : Screen.width; } }
+        public float SH { get { return ForceH > 0 ? ForceH : Screen.height; } }
 
         readonly UIBatch[] solid = new UIBatch[Layers];
         readonly UIBatch[] textReg = new UIBatch[Layers];
@@ -117,8 +122,8 @@ namespace ZV
 
         public void Begin()
         {
-            float sw = Screen.width;
-            float sh = Screen.height;
+            float sw = SW;
+            float sh = SH;
             Scale = Mathf.Min(sw / VW, sh / VH);
             if (Scale <= 0f) Scale = 1f;
             OffX = (sw - VW * Scale) * 0.5f;
@@ -169,7 +174,7 @@ namespace ZV
         {
             if (b == null || w <= 0f || h <= 0f) return;
             float px = OffX + x * Scale;
-            float py = Screen.height - (OffY + yTop * Scale);
+            float py = SH - (OffY + yTop * Scale);
             b.Quad(px, py, w * Scale, h * Scale, c, u0, v0, u1, v1);
         }
 
@@ -197,7 +202,7 @@ namespace ZV
             UIBatch b = solid[layer];
             float s = Scale;
             float px = OffX + x * s;
-            float pyTop = Screen.height - (OffY + y * s);
+            float pyTop = SH - (OffY + y * s);
             float u = 0.5f;
             b.Tri(new Vector3(px + r * s, pyTop, 0f), new Vector3(px, pyTop - r * s, 0f), new Vector3(px + r * s, pyTop - r * s, 0f), c, u, u);
             b.Tri(new Vector3(px + (w - r) * s, pyTop, 0f), new Vector3(px + (w - r) * s, pyTop - r * s, 0f), new Vector3(px + w * s, pyTop - r * s, 0f), c, u, u);

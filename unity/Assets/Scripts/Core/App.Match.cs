@@ -10,7 +10,7 @@ namespace ZV
         Vector2 joyDir;
         float hudPulse;
 
-        void StartMatch()
+        public void StartMatch()
         {
             BuildHomeWorld();
             if (StadiumRoot != null) StadiumRoot.SetActive(true);

@@ -48,6 +48,11 @@ namespace ZV
 
         void Awake()
         {
+            Init();
+        }
+
+        public void Init()
+        {
             Mats.Init();
             Cards = Data.BuildCards();
             LoadState();
@@ -100,8 +105,8 @@ namespace ZV
             Ui.Init(uiRoot.transform, Mats.UI.shader, Mats.White);
             SetLayerRecursive(uiRoot, 5);
 
-            UiCam.orthographicSize = Screen.height * 0.5f;
-            UiCam.transform.position = new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, -10f);
+            UiCam.orthographicSize = Ui.SH * 0.5f;
+            UiCam.transform.position = new Vector3(Ui.SW * 0.5f, Ui.SH * 0.5f, -10f);
 
             menuSource = Sfx.Menu();
             BuildHomeWorld();
@@ -130,11 +135,17 @@ namespace ZV
         void Update()
         {
             time += Time.deltaTime;
-            UiCam.orthographicSize = Screen.height * 0.5f;
-            UiCam.transform.position = new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, -10f);
+            UiCam.orthographicSize = Ui.SH * 0.5f;
+            UiCam.transform.position = new Vector3(Ui.SW * 0.5f, Ui.SH * 0.5f, -10f);
 
             Ui.Begin();
-            switch (Cur)
+            DrawPage(Cur);
+            Ui.End();
+        }
+
+        public void DrawPage(Page p)
+        {
+            switch (p)
             {
                 case Page.Home: DrawHome(); break;
                 case Page.Store: DrawStore(); break;
@@ -144,7 +155,6 @@ namespace ZV
                 case Page.Match: DrawMatch(); break;
                 case Page.Result: DrawResult(); break;
             }
-            Ui.End();
         }
 
         /// <summary>Home screen backdrop: a slowly turning stadium seen from the stands.</summary>

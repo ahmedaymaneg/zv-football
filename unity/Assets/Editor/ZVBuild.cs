@@ -131,6 +131,15 @@ namespace ZV.EditorTools
                     return;
                 }
 
+                try
+                {
+                    ZVShots.Capture();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[ZV] frame capture skipped: " + e.Message);
+                }
+
                 if (File.Exists(ApkPath))
                 {
                     FileInfo fi = new FileInfo(ApkPath);
