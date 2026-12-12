@@ -40,6 +40,7 @@ namespace ZV
 
         public int lastTouch = -1;
         public bool humanActive;
+        public int kickoffTeam;
         public float kickCooldown;
         public string banner = "";
         public float bannerT;
@@ -120,9 +121,16 @@ namespace ZV
                 mp.celebrateT = -1f;
                 mp.cool = 0f;
             }
+            int dir = team == 0 ? 1 : -1;
+            int striker = team * 11 + 9;
+            if (striker < players.Count)
+            {
+                players[striker].Place(new Vector3(-dir * 1.1f, 0f, 0.5f), dir > 0 ? 90f : -90f);
+            }
             phase = MatchPhase.Kickoff;
             phaseT = 0f;
             lastTouch = -1;
+            kickoffTeam = team;
             Sfx.Whistle();
             controlled = NearestToBall(humanTeam, -1);
         }
@@ -139,17 +147,22 @@ namespace ZV
                 if (phaseT > 1.1f)
                 {
                     phase = MatchPhase.Play;
-                    int kick = -1;
-                    float bd = 1e9f;
-                    for (int i = 0; i < players.Count; i++)
+                    int kick = kickoffTeam * 11 + 9;
+                    if (kick >= 0 && kick < players.Count)
                     {
-                        float d = players[i].pos.sqrMagnitude;
-                        if (d < bd) { bd = d; kick = i; }
-                    }
-                    if (kick >= 0)
-                    {
-                        Vector3 dir = players[kick].team == 0 ? Vector3.right : Vector3.left;
-                        PassBall(players[kick], players[kick].pos + dir * 6f + new Vector3(0f, 0f, Random.Range(-4f, 4f)), 9f, 0.9f);
+                        MatchPlayer kp = players[kick];
+                        int dirSign = kp.team == 0 ? 1 : -1;
+                        MatchPlayer mate = null;
+                        float best = -1e9f;
+                        for (int i = 0; i < players.Count; i++)
+                        {
+                            MatchPlayer o = players[i];
+                            if (o.team != kp.team || o == kp || o.role == 0) continue;
+                            float d = Vector3.Distance(o.pos, kp.pos);
+                            if (d > 4f && d < 18f) { best = d; mate = o; break; }
+                        }
+                        if (mate != null) PassBall(kp, mate.pos, 11f, 0.95f);
+                        else PassBall(kp, kp.pos + new Vector3(dirSign * 8f, 0f, 3f), 11f, 0.9f);
                     }
                 }
                 UpdateVisuals(dt, t);

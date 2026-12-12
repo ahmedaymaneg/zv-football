@@ -75,8 +75,9 @@ jobs:
       - name: Collect APK
         run: |
           set -e
-          find build -name '*.apk' -print
-          APK=$(find build -name '*.apk' | head -1)
+          find . -name '*.apk' -not -path './.git/*' -print
+          APK=$(find . -name 'ZVFootball.apk' -not -path './.git/*' | head -1)
+          if [ -z "$APK" ]; then APK=$(find . -name '*.apk' -not -path './.git/*' | head -1); fi
           test -n "$APK"
           cp "$APK" "$RUNNER_TEMP/ZVFootball.apk"
           ls -l "$RUNNER_TEMP/ZVFootball.apk"

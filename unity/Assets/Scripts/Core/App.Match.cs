@@ -26,7 +26,8 @@ namespace ZV
             camVel = Vector3.zero;
             joyActive = false;
             joyDir = Vector2.zero;
-            Sfx.Crowd(0.55f);
+            if (crowdSource != null) crowdSource.Stop();
+            crowdSource = Sfx.Crowd(0.55f);
         }
 
         void DrawMatch()

@@ -81,9 +81,9 @@ namespace ZV
             return a;
         }
 
-        public static void Crowd(float vol)
+        public static AudioSource Crowd(float vol)
         {
-            StartLoop(crowdLoop, vol);
+            return StartLoop(crowdLoop, vol);
         }
 
         public static AudioSource Menu()

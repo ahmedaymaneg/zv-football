@@ -54,6 +54,13 @@ namespace ZV
             AddMesh(bodyGo, b.Build("body"), Mats.Toon);
             r.torso = bodyGo.transform;
 
+            // contact shadow so the player sits on the grass
+            MeshBuilder sh = new MeshBuilder();
+            sh.AddDisc(new Vector3(0f, 0.025f, 0f), Vector3.up, 0.52f, 12, new Color(0f, 0f, 0f, 0.34f));
+            GameObject shadowGo = new GameObject("shadow");
+            shadowGo.transform.SetParent(r.root, false);
+            AddMesh(shadowGo, sh.Build("pshadow"), Mats.Transparent);
+
             // head + hair
             MeshBuilder h = new MeshBuilder();
             h.AddSphere(new Vector3(0f, 1.72f, 0f), 0.125f, 12, 9, skin);

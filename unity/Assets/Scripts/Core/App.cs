@@ -43,6 +43,8 @@ namespace ZV
         public float ResultT;
 
         float time;
+        AudioSource menuSource;
+        AudioSource crowdSource;
 
         void Awake()
         {
@@ -101,7 +103,7 @@ namespace ZV
             UiCam.orthographicSize = Screen.height * 0.5f;
             UiCam.transform.position = new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, -10f);
 
-            Sfx.Menu();
+            menuSource = Sfx.Menu();
             BuildHomeWorld();
         }
 
@@ -169,7 +171,13 @@ namespace ZV
             }
             if (s == Page.Match)
             {
+                if (menuSource != null) menuSource.Stop();
                 StartMatch();
+            }
+            if (s == Page.Home)
+            {
+                if (crowdSource != null) { crowdSource.Stop(); crowdSource = null; }
+                if (menuSource != null && !menuSource.isPlaying) menuSource.Play();
             }
         }
 
