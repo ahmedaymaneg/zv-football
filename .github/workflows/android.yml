@@ -1,0 +1,98 @@
+name: ZV Football Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (empty = build only, no release)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths:
+      - "unity/**"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unity-android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Unity 6000.3.30f1 Android arm64
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Require Unity licence
+        run: |
+          if [ -z "${{ secrets.UNITY_LICENSE }}" ]; then
+            echo "::error::UNITY_LICENSE secret is missing. Paste the contents of Unity_lic.ulf into repository secrets."
+            exit 1
+          fi
+
+      - name: Cache Library
+        uses: actions/cache@v4
+        with:
+          path: unity/Library
+          key: Library-Android-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+            Library-
+
+      - name: Decode keystore
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/ks"
+          printf '%s' "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/ks/zv.keystore"
+          ls -l "$RUNNER_TEMP/ks/zv.keystore"
+
+      - name: Build APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          ZV_KEYSTORE_PATH: ${{ runner.temp }}/ks/zv.keystore
+          ZV_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ZV_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          ZV_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+        with:
+          unityVersion: 6000.3.30f1
+          targetPlatform: Android
+          projectPath: unity
+          buildMethod: ZV.EditorTools.ZVBuild.BuildAndroid
+          androidExportType: androidPackage
+
+      - name: Collect APK
+        run: |
+          set -e
+          find build -name '*.apk' -print
+          APK=$(find build -name '*.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" "$RUNNER_TEMP/ZVFootball.apk"
+          ls -l "$RUNNER_TEMP/ZVFootball.apk"
+          sha256sum "$RUNNER_TEMP/ZVFootball.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZVFootball-apk
+          path: ${{ runner.temp }}/ZVFootball.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        if: ${{ github.event.inputs.tag != '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag }}
+          name: ${{ github.event.inputs.tag }}
+          files: ${{ runner.temp }}/ZVFootball.apk
+          generate_release_notes: true
