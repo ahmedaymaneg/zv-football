@@ -41,6 +41,7 @@ namespace ZV
         public int lastTouch = -1;
         public bool humanActive;
         public float introT;
+        public float humanIdle;
         public int kickoffTeam;
         public float kickCooldown;
         public string banner = "";
@@ -262,6 +263,23 @@ namespace ZV
                 wantShoot = false;
                 TryShoot(mp, Mathf.Clamp01(shootHold));
             }
+
+            // If the human is holding the ball and has not touched anything for a while,
+            // let the AI play on rather than standing still.
+            int holder = NearestToBallAny();
+            if (holder == controlled && !humanActive && !wantPass && !wantShoot)
+            {
+                humanIdle += dt;
+                if (humanIdle > 2.6f && mp.cool <= 0f && distToBall < 1.4f)
+                {
+                    humanIdle = 0f;
+                    AIAction(mp, mp.team == 0 ? 1 : -1);
+                }
+            }
+            else
+            {
+                humanIdle = 0f;
+            }
         }
 
         void UpdateAI(float dt)
@@ -341,8 +359,8 @@ namespace ZV
             float distGoal = Mathf.Abs(goalX - mp.pos.x);
             float angle = Mathf.Abs(mp.pos.z) / Mathf.Max(1f, distGoal);
             float pressure = PressureOn(mp);
-            bool shoot = distGoal < 22f && angle < 0.55f && pressure < 0.7f && Random.value < 0.5f;
-            if (distGoal < 13f && angle < 0.4f) shoot = Random.value < 0.85f;
+            bool shoot = distGoal < 20f && angle < 0.5f && pressure < 0.6f && Random.value < 0.34f;
+            if (distGoal < 12f && angle < 0.38f) shoot = Random.value < 0.78f;
             if (shoot)
             {
                 TryShoot(mp, Random.Range(0.55f, 1f));
@@ -626,11 +644,11 @@ namespace ZV
             if (t < 0f || t > 1.4f) return;
             float zAt = from.z + vel.z * t;
             float yAt = Ball.Radius + vel.y * t - 0.5f * 9.81f * t * t;
-            float reach = 2.35f;
+            float reach = 2.55f;
             float dz = Mathf.Abs(zAt - gk.pos.z);
             float dy = Mathf.Abs(yAt - 1.0f);
-            float save = Mathf.Clamp01(1.15f - dz / reach - dy / 2.6f - Mathf.Abs(vel.magnitude - 24f) * 0.012f);
-            if (Random.value < save * 0.85f)
+            float save = Mathf.Clamp01(1.22f - dz / reach - dy / 2.8f - Mathf.Abs(vel.magnitude - 24f) * 0.010f);
+            if (Random.value < save * 0.9f)
             {
                 ball.vel = new Vector3(-vel.x * 0.35f, Random.Range(2f, 4.5f), Random.Range(-6f, 6f));
                 gk.diveT = 0f;
