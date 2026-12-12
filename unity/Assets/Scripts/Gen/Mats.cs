@@ -13,10 +13,12 @@ namespace ZV
 
         public static void Init()
         {
-            Shader toon = Shader.Find("ZV/Toon");
-            Shader trans = Shader.Find("ZV/Transparent");
-            Shader crowd = Shader.Find("ZV/Crowd");
-            Shader ui = Shader.Find("ZV/UI");
+            // Shaders live under Resources so the build cannot strip them: nothing in the
+            // scene references them by asset, every material is made at runtime.
+            Shader toon = Load("ZVToon", "ZV/Toon");
+            Shader trans = Load("ZVTransparent", "ZV/Transparent");
+            Shader crowd = Load("ZVCrowd", "ZV/Crowd");
+            Shader ui = Load("ZVUI", "ZV/UI");
             if (toon == null) toon = Shader.Find("Unlit/Color");
             if (trans == null) trans = Shader.Find("Unlit/Color");
             if (crowd == null) crowd = toon;
@@ -30,6 +32,14 @@ namespace ZV
             White = new Texture2D(1, 1, TextureFormat.RGBA32, false);
             White.SetPixel(0, 0, Color.white);
             White.Apply();
+        }
+
+        static Shader Load(string resourceName, string shaderName)
+        {
+            Shader s = Resources.Load<Shader>("Shaders/" + resourceName);
+            if (s == null) s = Shader.Find(shaderName);
+            if (s == null) Debug.LogError("[ZV] missing shader " + shaderName);
+            return s;
         }
 
         public static Material Tinted(Material src, Color c)

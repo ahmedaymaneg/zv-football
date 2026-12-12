@@ -21,10 +21,10 @@ namespace ZV
         void DrawHome()
         {
             float t = time;
-            float ang = t * 0.05f;
-            Vector3 camPos = new Vector3(Mathf.Sin(ang) * 78f, 30f + Mathf.Sin(t * 0.3f) * 2f, Mathf.Cos(ang) * 78f);
+            float ang = Mathf.Sin(t * 0.06f) * 0.55f;
+            Vector3 camPos = new Vector3(Mathf.Sin(ang) * 30f, 17f + Mathf.Sin(t * 0.25f) * 0.8f, -31f);
             WorldCam.transform.position = camPos;
-            WorldCam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 2f, 0f) - camPos);
+            WorldCam.transform.rotation = Quaternion.LookRotation(new Vector3(Mathf.Sin(ang) * 6f, 3f, 6f) - camPos);
             if (StadiumRoot != null) StadiumRoot.SetActive(true);
 
             Ui.Rect(0, 0f, 96f, 420f, 700f, new Color(0.03f, 0.04f, 0.06f, 0.86f));
@@ -193,10 +193,10 @@ namespace ZV
         void DrawHomeBackdrop()
         {
             float t = time;
-            float ang = t * 0.05f + 1.2f;
-            Vector3 camPos = new Vector3(Mathf.Sin(ang) * 74f, 26f, Mathf.Cos(ang) * 74f);
+            float ang = Mathf.Sin(t * 0.06f + 0.7f) * 0.6f;
+            Vector3 camPos = new Vector3(Mathf.Sin(ang) * 28f, 16f, -30f);
             WorldCam.transform.position = camPos;
-            WorldCam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 2f, 0f) - camPos);
+            WorldCam.transform.rotation = Quaternion.LookRotation(new Vector3(Mathf.Sin(ang) * 5f, 3f, 5f) - camPos);
         }
     }
 }

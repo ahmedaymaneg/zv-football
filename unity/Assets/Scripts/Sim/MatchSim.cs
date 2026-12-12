@@ -123,6 +123,7 @@ namespace ZV
             phase = MatchPhase.Kickoff;
             phaseT = 0f;
             lastTouch = -1;
+            Sfx.Whistle();
             controlled = NearestToBall(humanTeam, -1);
         }
 
@@ -189,6 +190,7 @@ namespace ZV
             {
                 phase = MatchPhase.HalfTime;
                 phaseT = 0f;
+                Sfx.Whistle();
                 banner = "نهاية الشوط الأول";
                 bannerT = 3f;
                 UpdateVisuals(dt, t);
@@ -199,6 +201,7 @@ namespace ZV
                 clock = 90f;
                 phase = MatchPhase.FullTime;
                 phaseT = 0f;
+                Sfx.Whistle();
                 UpdateVisuals(dt, t);
                 return;
             }

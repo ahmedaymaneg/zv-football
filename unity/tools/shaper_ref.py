@@ -91,6 +91,14 @@ def is_rtl_char(c):
     return (0x0600 <= c <= 0x06FF) or (0xFE70 <= c <= 0xFEFF)
 
 
+def is_digit(c):
+    return (0x30 <= c <= 0x39) or (0x0660 <= c <= 0x0669) or (0x06F0 <= c <= 0x06F9)
+
+
+def is_num_sep(c):
+    return c in (0x2D, 0x2013, 0x3A, 0x2F, 0x2E, 0x2C, 0x25, 0x2B)
+
+
 def is_neutral(c):
     return c in (0x20, 0x2D, 0x2E, 0x3A, 0x21, 0x3F, 0x2C, 0x28, 0x29, 0x00AB, 0x00BB,
                  0x2013, 0x2014, 0x2022, 0x2026, 0x00D7, 0x060C, 0x061F, 0x066B, 0x066C)
@@ -104,6 +112,37 @@ def layout_runs(s):
     n = len(s)
     while i < n:
         c = ord(s[i])
+        if is_digit(c):
+            j = i
+            while j < n:
+                ch = ord(s[j])
+                if is_digit(ch):
+                    j += 1
+                    continue
+                if is_num_sep(ch):
+                    k = j + 1
+                    while k < n and s[k] == " ":
+                        k += 1
+                    if k < n and is_digit(ord(s[k])):
+                        j = k
+                        continue
+                    break
+                if ch == 0x20:
+                    k = j
+                    while k < n and s[k] == " ":
+                        k += 1
+                    if k < n and is_num_sep(ord(s[k])):
+                        m = k + 1
+                        while m < n and s[m] == " ":
+                            m += 1
+                        if m < n and is_digit(ord(s[m])):
+                            j = m
+                            continue
+                    break
+                break
+            tokens.append((s[i:j], "num"))
+            i = j
+            continue
         if is_rtl_char(c) and not is_neutral(c):
             j = i
             while j < n and is_rtl_char(ord(s[j])) and not is_neutral(ord(s[j])):
@@ -173,11 +212,11 @@ if __name__ == "__main__":
     lines = [
         "ZV Football",
         "كورة من ورا الستار",
-        "المباراة القادمة",
-        "الملعب والفيزياء والعرضة والصوت",
-        "كوينز: 1200",
-        "باقة 5 نجوم - 500 كوينز",
         "الفريق 4 - 3 - 3",
+        "النتيجة 2 - 1",
+        "الدقيقة 90:00",
+        "باقة 5 نجوم - 500 كوينز",
+        "الملعب والفيزياء والعرضة والصوت",
         "ابدأ المباراة",
         "لا إله إلا الله",
     ]

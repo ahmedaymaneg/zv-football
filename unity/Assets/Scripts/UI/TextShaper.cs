@@ -101,6 +101,17 @@ namespace ZV
             }
         }
 
+        public static bool IsDigit(int c)
+        {
+            return (c >= '0' && c <= '9') || (c >= 0x0660 && c <= 0x0669) || (c >= 0x06F0 && c <= 0x06F9);
+        }
+
+        /// <summary>Separators that keep a numeric expression together: 4 - 3 - 3, 2-1, 90:00, 12/05.</summary>
+        public static bool IsNumSep(int c)
+        {
+            return c == '-' || c == 0x2013 || c == ':' || c == '/' || c == '.' || c == ',' || c == '%' || c == '+';
+        }
+
         public static bool HasArabic(string s)
         {
             for (int i = 0; i < s.Length; i++)
@@ -156,6 +167,43 @@ namespace ZV
             while (i < n)
             {
                 int c = s[i];
+                if (IsDigit(c))
+                {
+                    // A whole numeric expression is one left to right token, so a formation,
+                    // scoreline or clock never reverses inside an Arabic paragraph.
+                    int j = i;
+                    while (j < n)
+                    {
+                        char ch = s[j];
+                        if (IsDigit(ch)) { j++; continue; }
+                        if (IsNumSep(ch))
+                        {
+                            int k = j + 1;
+                            while (k < n && s[k] == ' ') k++;
+                            if (k < n && IsDigit(s[k])) { j = k; continue; }
+                            break;
+                        }
+                        if (ch == ' ')
+                        {
+                            int k = j;
+                            while (k < n && s[k] == ' ') k++;
+                            if (k < n && IsNumSep(s[k]))
+                            {
+                                int m = k + 1;
+                                while (m < n && s[m] == ' ') m++;
+                                if (m < n && IsDigit(s[m])) { j = m; continue; }
+                            }
+                            break;
+                        }
+                        break;
+                    }
+                    TextRun num = new TextRun();
+                    num.text = s.Substring(i, j - i);
+                    num.rtl = false;
+                    tokens.Add(num);
+                    i = j;
+                    continue;
+                }
                 if (IsRtlChar(c) && !IsNeutral(c))
                 {
                     int j = i;
