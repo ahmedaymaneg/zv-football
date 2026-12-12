@@ -139,7 +139,14 @@ namespace ZV
             UiCam.transform.position = new Vector3(Ui.SW * 0.5f, Ui.SH * 0.5f, -10f);
 
             Ui.Begin();
-            DrawPage(Cur);
+            try
+            {
+                DrawPage(Cur);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("[ZV] draw failed on " + Cur + ": " + e);
+            }
             Ui.End();
         }
 

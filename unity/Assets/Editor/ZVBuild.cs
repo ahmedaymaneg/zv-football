@@ -20,6 +20,24 @@ namespace ZV.EditorTools
         public const string ScenePath = "Assets/Scenes/Main.unity";
         public const string ApkPath = "Builds/Android/ZVFootball.apk";
 
+        /// <summary>
+        /// Applies the player settings as soon as the project opens, so a build made from the
+        /// editor window (not only from CI) has the right bundle id, orientation and arm64 target.
+        /// </summary>
+        [InitializeOnLoadMethod]
+        static void OnEditorLoad()
+        {
+            if (PlayerSettings.bundleVersion == "2.0.0" && PlayerSettings.productName == "ZV Football") return;
+            try { Configure(); }
+            catch (Exception e) { Debug.LogWarning("[ZV] configure on load: " + e.Message); }
+        }
+
+        [MenuItem("ZV/Build Android APK")]
+        public static void BuildFromMenu()
+        {
+            BuildAndroid();
+        }
+
         [MenuItem("ZV/Configure Project")]
         public static void Configure()
         {
@@ -61,6 +79,7 @@ namespace ZV.EditorTools
 
             ApplySigning();
 
+            QualitySettings.antiAliasing = 4;
             QualitySettings.vSyncCount = 1;
             Application.targetFrameRate = 60;
             AssetDatabase.SaveAssets();
