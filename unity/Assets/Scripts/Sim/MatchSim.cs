@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ZV
 {
-    public enum MatchPhase { Kickoff, Play, Goal, HalfTime, FullTime }
+    public enum MatchPhase { Intro, Kickoff, Play, Goal, HalfTime, FullTime }
 
     /// <summary>
     /// The match: 11 v 11, generated players, a compact defensive block, pressing by the
@@ -40,6 +40,7 @@ namespace ZV
 
         public int lastTouch = -1;
         public bool humanActive;
+        public float introT;
         public int kickoffTeam;
         public float kickCooldown;
         public string banner = "";
@@ -141,6 +142,14 @@ namespace ZV
             phaseT += dt;
             if (kickCooldown > 0f) kickCooldown -= dt;
             if (bannerT > 0f) bannerT -= dt;
+
+            if (phase == MatchPhase.Intro)
+            {
+                introT += dt;
+                if (introT > 3.6f) Kickoff(kickoffTeam);
+                UpdateVisuals(dt, t);
+                return;
+            }
 
             if (phase == MatchPhase.Kickoff)
             {

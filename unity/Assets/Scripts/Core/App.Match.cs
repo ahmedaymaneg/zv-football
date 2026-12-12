@@ -21,6 +21,10 @@ namespace ZV
             Match = new MatchSim();
             Match.Setup(ball, RigRoot, new int[] { 0, 3 }, new int[] { 4, 2 }, 0);
             Match.ball.Place(new Vector3(0f, Ball.Radius, 0f));
+            Match.phase = MatchPhase.Intro;
+            Match.introT = 0f;
+            Match.banner = "";
+            Match.bannerT = 0f;
             LastReward = 0;
             ResultT = 0f;
             camVel = Vector3.zero;
@@ -58,6 +62,19 @@ namespace ZV
 
         void FollowCamera()
         {
+            if (Match.phase == MatchPhase.Intro)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Match.introT / 3.6f));
+                float ang = Mathf.Lerp(1.18f, 0f, k);
+                float rad = Mathf.Lerp(52f, 40f, k);
+                float hgt = Mathf.Lerp(27f, 17f, k);
+                Vector3 ip = new Vector3(Mathf.Sin(ang) * rad, hgt, -Mathf.Cos(ang) * rad);
+                WorldCam.transform.position = ip;
+                Vector3 ilook = new Vector3(0f, Mathf.Lerp(6f, 2.2f, k), 0f);
+                WorldCam.transform.rotation = Quaternion.LookRotation(ilook - ip);
+                return;
+            }
+
             Vector3 b = Match.ball.tr.position;
             Vector3 desired = new Vector3(b.x * 0.72f, 17f, -40f + b.z * 0.06f);
             Vector3 pos = WorldCam.transform.position;
@@ -70,6 +87,26 @@ namespace ZV
 
         void DrawHud()
         {
+            if (Ui.Button(1, 30f, 26f, 96f, 56f, "رجوع", 22f, new Color(0.06f, 0.08f, 0.11f, 0.85f), Palette.TextMain, Palette.Line, false))
+            {
+                Go(Page.Home);
+                return;
+            }
+
+            if (Match.phase == MatchPhase.Intro)
+            {
+                float k = Mathf.Clamp01(Match.introT / 3.6f);
+                float a = Mathf.Min(1f, Mathf.Min(k * 6f, (1f - k) * 6f + 0.4f));
+                float iw = 900f;
+                float ix = UI.VW * 0.5f - iw * 0.5f;
+                Ui.Chamfer(1, ix, 340f, iw, 190f, 18f, new Color(0.03f, 0.04f, 0.06f, 0.82f * a));
+                Ui.TextAligned(1, "ZV", ix + 200f, 396f, 66f, new Color(1f, 1f, 1f, a), true, Align.Center);
+                Ui.TextAligned(1, "الخصم", ix + iw - 200f, 396f, 58f, new Color(1f, 1f, 1f, a), true, Align.Center);
+                Ui.TextAligned(1, "VS", ix + iw * 0.5f, 404f, 46f, new Color(Palette.Accent2.r, Palette.Accent2.g, Palette.Accent2.b, a), true, Align.Center);
+                Ui.TextAligned(1, "الدوري الودي", ix + iw * 0.5f, 468f, 26f, new Color(Palette.TextDim.r, Palette.TextDim.g, Palette.TextDim.b, a), false, Align.Center);
+                return;
+            }
+
             // scoreboard
             float w = 420f;
             float x = UI.VW * 0.5f - w * 0.5f;
